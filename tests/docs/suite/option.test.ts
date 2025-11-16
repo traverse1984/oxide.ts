@@ -1,15 +1,8 @@
-import { assert } from "chai";
+import { test, assert } from "vitest";
+
 import { Option, Some, None } from "../../../src";
 
-export default function optionDocs() {
-    it("Option", optionMain);
-    it("Option.safe (function)", optionSafeFunction);
-    it("Option.safe (promise)", optionSafePromise);
-    it("Option.all", optionAll);
-    it("Option.any", optionAny);
-}
-
-function optionMain() {
+test("option-main", () => {
     const users = ["Fry", "Bender"];
     function fetch_user(username: string): Option<string> {
         return users.includes(username) ? Some(username) : None;
@@ -23,9 +16,9 @@ function optionMain() {
 
     assert.equal(greet("Bender"), "Good news everyone, Bender is here!");
     assert.equal(greet("SuperKing"), "Wha?");
-}
+});
 
-function optionSafeFunction() {
+test("option-safe-function", () => {
     function mightThrow(throws: boolean) {
         if (throws) {
             throw new Error("Throw");
@@ -42,9 +35,9 @@ function optionSafeFunction() {
         const x = Option.safe(() => mightThrow(false));
         assert.equal(x.unwrap(), "Hello World");
     }
-}
+});
 
-async function optionSafePromise() {
+test("option-safe-promise", async () => {
     async function mightThrow(throws: boolean) {
         if (throws) {
             throw new Error("Throw");
@@ -61,9 +54,9 @@ async function optionSafePromise() {
         const x = await Option.safe(mightThrow(false));
         assert.equal(x.unwrap(), "Hello World");
     }
-}
+});
 
-function optionAll() {
+test("option-all", () => {
     function num(val: number): Option<number> {
         return val > 10 ? Some(val) : None;
     }
@@ -80,9 +73,9 @@ function optionAll() {
         const x = Option.all(num(20), num(5), num(40));
         assert.equal(x.isNone(), true);
     }
-}
+});
 
-function optionAny() {
+test("option-any", () => {
     function num(val: number): Option<number> {
         return val > 10 ? Some(val) : None;
     }
@@ -96,4 +89,4 @@ function optionAny() {
         const x = Option.any(num(2), num(5), num(8));
         assert.equal(x.isNone(), true);
     }
-}
+});

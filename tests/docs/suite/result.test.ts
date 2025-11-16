@@ -1,15 +1,8 @@
-import { assert } from "chai";
+import { test, assert } from "vitest";
+
 import { Result, Ok, Err } from "../../../src";
 
-export default function resultDocs() {
-    it("Result", resultMain);
-    it("Result.safe (function)", resultSafeFunction);
-    it("Result.safe (promise)", resultSafePromise);
-    it("Result.all", resultAll);
-    it("Result.any", resultAny);
-}
-
-function resultMain() {
+test("result-main", () => {
     const users = ["Fry", "Bender"];
     function fetch_user(username: string): Result<string, string> {
         return users.includes(username) ? Ok(username) : Err("Wha?");
@@ -24,9 +17,9 @@ function resultMain() {
 
     assert.equal(greet("Bender"), "Good news everyone, Bender is here!");
     assert.equal(greet("SuperKing"), "Error: Wha?");
-}
+});
 
-function resultSafeFunction() {
+test("result-safe-function", () => {
     function mightThrow(throws: boolean) {
         if (throws) {
             throw new Error("Throw");
@@ -44,9 +37,9 @@ function resultSafeFunction() {
         const x = Result.safe(() => mightThrow(false));
         assert.equal(x.unwrap(), "Hello World");
     }
-}
+});
 
-async function resultSafePromise() {
+test("result-safe-promise", async () => {
     async function mightThrow(throws: boolean) {
         if (throws) {
             throw new Error("Throw");
@@ -64,9 +57,9 @@ async function resultSafePromise() {
         const x = await Result.safe(mightThrow(false));
         assert.equal(x.unwrap(), "Hello World");
     }
-}
+});
 
-function resultAll() {
+test("result-all", () => {
     function num(val: number): Result<number, string> {
         return val > 10 ? Ok(val) : Err(`Value ${val} is too low.`);
     }
@@ -80,9 +73,9 @@ function resultAll() {
     const err = Result.all(num(20), num(5), num(40));
     assert.equal(err.isErr(), true);
     assert.equal(err.unwrapErr(), "Value 5 is too low.");
-}
+});
 
-function resultAny() {
+test("result-any", () => {
     function num(val: number): Result<number, string> {
         return val > 10 ? Ok(val) : Err(`Value ${val} is too low.`);
     }
@@ -95,4 +88,4 @@ function resultAny() {
     assert.equal(e, "Value 2 is too low.");
     assert.equal(f, "Value 5 is too low.");
     assert.equal(g, "Value 8 is too low.");
-}
+});

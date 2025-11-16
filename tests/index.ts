@@ -1,3 +1,5 @@
+import { describe } from "vitest";
+
 import option from "./option";
 import result from "./result";
 import match from "./match";

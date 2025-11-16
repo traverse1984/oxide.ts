@@ -1,20 +1,8 @@
-import { assert } from "chai";
+import { test, assert } from "vitest";
+
 import { Option, Some, None, Result, Ok, Err, match, Fn, _ } from "../../../src";
 
-export default function matchDocs() {
-    it("Mapped", mappedMatchBasic);
-    it("Nested Mapped", mappedMatchNested);
-    it("Combined", combinedMatch);
-    it("Chained Primitive", chainedMatchPrimitive);
-    it("Chained Filter Function", chainedMatchFilterFunction);
-    it("Chained Object", chainedMatchObject);
-    it("Chained Array", chainedMatchArray);
-    it("Chained Monad", chainedMatchMonad);
-    it("Chained Fn", chainedMatchFn);
-    it("Compile", compileMatch);
-}
-
-function mappedMatchBasic() {
+test("mapped-match-basic", () => {
     const num = Option(10);
     const res = match(num, {
         Some: (n) => n + 1,
@@ -22,9 +10,9 @@ function mappedMatchBasic() {
     });
 
     assert.equal(res, 11);
-}
+});
 
-function mappedMatchNested() {
+test("mapped-match-nested", () => {
     function nested(val: Result<Option<number>, string>): string {
         return match(val, {
             Ok: { Some: (num) => `found ${num}` },
@@ -35,9 +23,9 @@ function mappedMatchNested() {
     assert.equal(nested(Ok(Some(10))), "found 10");
     assert.equal(nested(Ok(None)), "nothing");
     assert.equal(nested(Err("Not a number")), "nothing");
-}
+});
 
-function combinedMatch() {
+test("combined-match", () => {
     function matchNum(val: Option<number>): string {
         return match(val, {
             Some: [
@@ -54,9 +42,9 @@ function combinedMatch() {
     assert.equal(matchNum(Some(25)), "> 20");
     assert.equal(matchNum(Some(15)), "none or not matched");
     assert.equal(matchNum(None), "none or not matched");
-}
+});
 
-function chainedMatchPrimitive() {
+test("chained-match-primitive", () => {
     function matchNum(num: number): string {
         return match(num, [[5, "five"], [10, "ten"], [15, (x) => `fifteen (${x})`], () => "other"]);
     }
@@ -65,9 +53,9 @@ function chainedMatchPrimitive() {
     assert.equal(matchNum(10), "ten");
     assert.equal(matchNum(15), "fifteen (15)");
     assert.equal(matchNum(20), "other");
-}
+});
 
-function chainedMatchFilterFunction() {
+test("chained-match-filter-function", () => {
     function matchNum(num: number): string {
         return match(num, [
             [5, "five"],
@@ -81,9 +69,9 @@ function chainedMatchFilterFunction() {
     assert.equal(matchNum(15), "< 20");
     assert.equal(matchNum(50), "> 30");
     assert.equal(matchNum(25), "other");
-}
+});
 
-function chainedMatchObject() {
+test("chained-match-object", () => {
     interface ExampleObj {
         a: number;
         b?: { c: number };
@@ -106,9 +94,9 @@ function chainedMatchObject() {
     assert.equal(matchObj({ a: 10, o: 1 }), "a = 10, o = _");
     assert.equal(matchObj({ a: 15, b: { c: 20 } }), "a = 15; c > 10");
     assert.equal(matchObj({ a: 8, b: { c: 8 }, o: 1 }), "other");
-}
+});
 
-function chainedMatchArray() {
+test("chained-match-array", () => {
     function matchArr(arr: number[]): string {
         return match(arr, [
             [[1], "1"],
@@ -123,9 +111,9 @@ function chainedMatchArray() {
     assert.equal(matchArr([3, 6, 9]), "other");
     assert.equal(matchArr([3, 6, 9, 12]), "3, 6, 9, 12");
     assert.equal(matchArr([2, 4, 6]), "other");
-}
+});
 
-function chainedMatchMonad() {
+test("chained-match-monad", () => {
     type NumberMonad = Option<number> | Result<number, number>;
     function matchMonad(val: NumberMonad): string {
         return match(val, [[Some(1), "Some"], [Ok(1), "Ok"], [Err(1), "Err"], () => "None"]);
@@ -135,9 +123,9 @@ function chainedMatchMonad() {
     assert.equal(matchMonad(Ok(1)), "Ok");
     assert.equal(matchMonad(Err(1)), "Err");
     assert.equal(matchMonad(None), "None");
-}
+});
 
-function chainedMatchFn() {
+test("chained-match-fn", () => {
     const fnOne = () => 1;
     const fnTwo = () => 2;
     const fnDefault = () => "fnDefault";
@@ -153,15 +141,9 @@ function chainedMatchFn() {
     assert.equal(matchFn(fnOne)(), "fnOne");
     assert.equal(matchFn(fnTwo)(), "fnTwo");
     assert.equal(matchFn(() => 0)(), "fnDefault");
-}
+});
 
-function compileMatch() {
-    it("Compile Mapped Match", compileMappedMatch);
-    it("Compile Chained Match", compileChainedMatch);
-    it("Compile Nested Match", compileNestedMatch);
-}
-
-function compileMappedMatch() {
+test("compile-mapped-match", () => {
     const matchSome = match.compile({
         Some: (n: number) => `got some ${n}`,
         None: () => "got none",
@@ -169,9 +151,9 @@ function compileMappedMatch() {
 
     assert.equal(matchSome(Some(1)), "got some 1");
     assert.equal(matchSome(None), "got none");
-}
+});
 
-function compileChainedMatch() {
+test("compile-chained-match", () => {
     const matchNum = match.compile([
         [1, "got 1"],
         [2, "got 2"],
@@ -183,9 +165,9 @@ function compileChainedMatch() {
     assert.equal(matchNum(2), "got 2");
     assert.equal(matchNum(5), "default");
     assert.equal(matchNum(150), "got > 100");
-}
+});
 
-function compileNestedMatch() {
+test("compile-nested-match", () => {
     type ResOpt = Result<Option<string>, number>;
     const matchResOpt = match.compile<ResOpt, string>({
         Ok: { Some: (s) => `some ${s}` },
@@ -195,4 +177,4 @@ function compileNestedMatch() {
     assert.equal(matchResOpt(Ok(Some("test"))), "some test");
     assert.equal(matchResOpt(Ok(None)), "default");
     assert.equal(matchResOpt(Err(1)), "default");
-}
+});
