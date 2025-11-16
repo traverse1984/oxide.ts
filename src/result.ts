@@ -96,6 +96,36 @@ export class ResultType<T, E> {
     }
 
     /**
+     * Calls a function with a reference to the contained value if `Ok`.
+     *
+     * Returns the original result.
+     *
+     * ```
+     * const x = Ok(10);
+     * x.inspectOk((ok) => console.log(`ok: ${ok}`));
+     * ```
+     */
+    inspectOk(this: Result<T, E>, f: (ok: T) => void): Result<T, E> {
+        if (this[T]) f(this[Val] as T);
+        return this;
+    }
+
+    /**
+     * Calls a function with a reference to the contained error if `Err`.
+     *
+     * Returns the original result.
+     *
+     * ```
+     * const x = Err(404);
+     * x.inspectErr((err) => console.log(`err: ${err}`));
+     * ```
+     */
+    inspectErr(this: Result<T, E>, f: (err: E) => void): Result<T, E> {
+        if (!this[T]) f(this[Val] as E);
+        return this;
+    }
+
+    /**
      * Compares the Result to `cmp`, returns true if both are `Ok` or both
      * are `Err` and acts as a type guard.
      *
