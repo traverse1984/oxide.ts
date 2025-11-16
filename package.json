@@ -12,8 +12,8 @@
       "dist/**/*"
    ],
    "scripts": {
-      "bench": "for file in bench/tests/*.bench.ts; do ts-node $file; done",
       "test": "vitest",
+      "bench": "vitest bench",
       "format": "eslint --fix .; prettier --write .",
       "lint": "eslint . && prettier --check .",
       "prepack": "npm run test && rm -rf dist && tsc"

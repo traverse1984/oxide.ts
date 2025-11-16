@@ -1,5 +1,8 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 
+import { bench, describe } from 'vitest'
+
+
 export function Bench(
     name: string,
     count: number,
