@@ -1,0 +1,11 @@
+# Ignore files for PNPM, NPM, YARN, and Bun
+pnpm-lock.yaml
+package.json
+package-lock.json
+yarn.lock
+bun.lock
+bun.lockb
+
+# Ignore artifacts
+build
+coverage

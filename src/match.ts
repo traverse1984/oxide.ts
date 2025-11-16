@@ -3,16 +3,14 @@ import { Option, Some, None } from "./option";
 import { Result, Ok, Err } from "./result";
 
 type MappedBranches<T, U> =
-   | (T extends Option<infer V> ? OptionMapped<V, U> : never)
-   | (T extends Result<infer V, infer E> ? ResultMapped<V, E, U> : never);
+    | (T extends Option<infer V> ? OptionMapped<V, U> : never)
+    | (T extends Result<infer V, infer E> ? ResultMapped<V, E, U> : never);
 
-type ChainedBranches<T, U> =
-   | Branch<T, U>[]
-   | [...Branch<T, U>[], DefaultBranch<U>];
+type ChainedBranches<T, U> = Branch<T, U>[] | [...Branch<T, U>[], DefaultBranch<U>];
 
 type BranchCondition<T> =
-   | Mapped<T, boolean>
-   | (T extends { [T]: boolean } ? MonadCondition<T> : Condition<T>);
+    | Mapped<T, boolean>
+    | (T extends { [T]: boolean } ? MonadCondition<T> : Condition<T>);
 
 type Branch<T, U> = [BranchCondition<T>, BranchResult<T, U>];
 type Mapped<T, U> = (val: T) => U;
@@ -21,31 +19,27 @@ type BranchResult<T, U> = U | ((val: T) => U);
 type DefaultBranch<U> = () => U;
 
 interface OptionMapped<T, U> {
-   Some?: MonadMapped<T, U>;
-   None?: DefaultBranch<U>;
-   _?: DefaultBranch<U>;
+    Some?: MonadMapped<T, U>;
+    None?: DefaultBranch<U>;
+    _?: DefaultBranch<U>;
 }
 
 interface ResultMapped<T, E, U> {
-   Ok?: MonadMapped<T, U>;
-   Err?: MonadMapped<E, U>;
-   _?: DefaultBranch<U>;
+    Ok?: MonadMapped<T, U>;
+    Err?: MonadMapped<E, U>;
+    _?: DefaultBranch<U>;
 }
 
-type Condition<T> = T extends object
-   ? { [K in keyof T]?: BranchCondition<T[K]> }
-   : T;
+type Condition<T> = T extends object ? { [K in keyof T]?: BranchCondition<T[K]> } : T;
 
-type MonadCondition<T> = T extends Option<infer U>
-   ? Some<MonadCondition<U>> | None
-   : T extends Result<infer U, infer E>
-   ? Ok<MonadCondition<U>> | Err<MonadCondition<E>>
-   : Wide<T>;
+type MonadCondition<T> =
+    T extends Option<infer U>
+        ? Some<MonadCondition<U>> | None
+        : T extends Result<infer U, infer E>
+          ? Ok<MonadCondition<U>> | Err<MonadCondition<E>>
+          : Wide<T>;
 
-type MonadMapped<T, U> =
-   | Mapped<T, U>
-   | ChainedBranches<T, U>
-   | MappedBranches<T, U>;
+type MonadMapped<T, U> = Mapped<T, U> | ChainedBranches<T, U> | MappedBranches<T, U>;
 
 /**
  * Concisely determine what action should be taken for a given input value.
@@ -281,11 +275,8 @@ type MonadMapped<T, U> =
  * assert.equal(matchFn(() => 0)(), "fnDefault");
  * ```
  */
-export function match<T, U>(
-   val: T,
-   pattern: MappedBranches<T, U> | ChainedBranches<T, U>
-): U {
-   return matchDispatch(val, pattern, Default);
+export function match<T, U>(val: T, pattern: MappedBranches<T, U> | ChainedBranches<T, U>): U {
+    return matchDispatch(val, pattern, Default);
 }
 
 match.compile = compile;
@@ -341,26 +332,18 @@ export type match = typeof match;
  * assert.equal(matchResOpt(Err(1)), "default");
  * ```
  */
-function compile<T, U>(
-   pattern: MappedBranches<T, U> | ChainedBranches<T, U>
-): (val: T) => U;
-function compile<T, U>(
-   pattern: MappedBranches<Option<T>, U>
-): (val: Option<T>) => U;
-function compile<T, E, U>(
-   pattern: MappedBranches<Result<T, E>, U>
-): (val: Result<T, E>) => U;
-function compile<T, U>(
-   pattern: MappedBranches<T, U> | ChainedBranches<T, U>
-): (val: T) => U {
-   return (val) => match(val, pattern);
+function compile<T, U>(pattern: MappedBranches<T, U> | ChainedBranches<T, U>): (val: T) => U;
+function compile<T, U>(pattern: MappedBranches<Option<T>, U>): (val: Option<T>) => U;
+function compile<T, E, U>(pattern: MappedBranches<Result<T, E>, U>): (val: Result<T, E>) => U;
+function compile<T, U>(pattern: MappedBranches<T, U> | ChainedBranches<T, U>): (val: T) => U {
+    return (val) => match(val, pattern);
 }
 
 /**
  * The `Default` (or `_`) value. Used as a marker to indicate "any value".
  */
 export const Default: any = () => {
-   throw new Error("Match failed (exhausted)");
+    throw new Error("Match failed (exhausted)");
 };
 export type Default = any;
 
@@ -376,141 +359,133 @@ export type _ = any;
  * when this needs to be used.
  */
 export function Fn<T extends (...args: any) => any>(fn: T): () => T {
-   const val: any = () => throwFnCalled();
-   (val as any)[FnVal] = fn;
-   return val;
+    const val: any = () => throwFnCalled();
+    (val as any)[FnVal] = fn;
+    return val;
 }
 
 export type Fn<T> = { (): never; [FnVal]: T };
 
 function matchMapped<T, U>(
-   val: T,
-   pattern: OptionMapped<any, U> & ResultMapped<any, any, U>,
-   defaultBranch: DefaultBranch<U>
+    val: T,
+    pattern: OptionMapped<any, U> & ResultMapped<any, any, U>,
+    defaultBranch: DefaultBranch<U>,
 ): U {
-   if (Option.is(val)) {
-      if (val[T]) {
-         if (pattern.Some) {
-            if (typeof pattern.Some === "function") {
-               return pattern.Some(val[Val]);
-            } else {
-               return matchDispatch(
-                  val[Val],
-                  pattern.Some,
-                  typeof pattern._ === "function" ? pattern._ : defaultBranch
-               );
+    if (Option.is(val)) {
+        if (val[T]) {
+            if (pattern.Some) {
+                if (typeof pattern.Some === "function") {
+                    return pattern.Some(val[Val]);
+                } else {
+                    return matchDispatch(
+                        val[Val],
+                        pattern.Some,
+                        typeof pattern._ === "function" ? pattern._ : defaultBranch,
+                    );
+                }
             }
-         }
-      } else if (typeof pattern.None === "function") {
-         return pattern.None();
-      }
-   } else if (Result.is(val)) {
-      const Branch = val[T] ? pattern.Ok : pattern.Err;
-      if (Branch) {
-         if (typeof Branch === "function") {
-            return Branch(val[Val]);
-         } else {
-            return matchDispatch(
-               val[Val],
-               Branch,
-               typeof pattern._ === "function" ? pattern._ : defaultBranch
-            );
-         }
-      }
-   } else {
-      throwInvalidPattern();
-   }
+        } else if (typeof pattern.None === "function") {
+            return pattern.None();
+        }
+    } else if (Result.is(val)) {
+        const Branch = val[T] ? pattern.Ok : pattern.Err;
+        if (Branch) {
+            if (typeof Branch === "function") {
+                return Branch(val[Val]);
+            } else {
+                return matchDispatch(
+                    val[Val],
+                    Branch,
+                    typeof pattern._ === "function" ? pattern._ : defaultBranch,
+                );
+            }
+        }
+    } else {
+        throwInvalidPattern();
+    }
 
-   return typeof pattern._ === "function" ? pattern._() : defaultBranch();
+    return typeof pattern._ === "function" ? pattern._() : defaultBranch();
 }
 
 function matchChained<T, U>(
-   val: T,
-   pattern: ChainedBranches<T, U>,
-   defaultBranch: DefaultBranch<U>
+    val: T,
+    pattern: ChainedBranches<T, U>,
+    defaultBranch: DefaultBranch<U>,
 ): U {
-   for (const branch of pattern) {
-      if (typeof branch === "function") {
-         return (branch as Fn<U>)[FnVal] ? (branch as Fn<U>)[FnVal] : branch();
-      } else {
-         const [cond, result] = branch;
-         if (matches(cond, val, true)) {
-            if (typeof result === "function") {
-               return (result as Fn<U>)[FnVal]
-                  ? (result as Fn<U>)[FnVal]
-                  : (result as (val: T) => U)(val);
-            } else {
-               return result;
+    for (const branch of pattern) {
+        if (typeof branch === "function") {
+            return (branch as Fn<U>)[FnVal] ? (branch as Fn<U>)[FnVal] : branch();
+        } else {
+            const [cond, result] = branch;
+            if (matches(cond, val, true)) {
+                if (typeof result === "function") {
+                    return (result as Fn<U>)[FnVal]
+                        ? (result as Fn<U>)[FnVal]
+                        : (result as (val: T) => U)(val);
+                } else {
+                    return result;
+                }
             }
-         }
-      }
-   }
+        }
+    }
 
-   return defaultBranch();
+    return defaultBranch();
 }
 
-function matches<T>(
-   cond: BranchCondition<T>,
-   val: T,
-   evaluate: boolean
-): boolean {
-   if (cond === Default || cond === val) {
-      return true;
-   }
+function matches<T>(cond: BranchCondition<T>, val: T, evaluate: boolean): boolean {
+    if (cond === Default || cond === val) {
+        return true;
+    }
 
-   if (typeof cond === "function") {
-      return (cond as Fn<T>)[FnVal]
-         ? (cond as Fn<T>)[FnVal] === val
-         : evaluate && (cond as (val: T) => boolean)(val);
-   }
+    if (typeof cond === "function") {
+        return (cond as Fn<T>)[FnVal]
+            ? (cond as Fn<T>)[FnVal] === val
+            : evaluate && (cond as (val: T) => boolean)(val);
+    }
 
-   if (isObjectLike(cond)) {
-      if (T in cond) {
-         return (
-            (cond as any).isLike(val) &&
-            matches((cond as any)[Val], (val as any)[Val], false)
-         );
-      }
+    if (isObjectLike(cond)) {
+        if (T in cond) {
+            return (
+                (cond as any).isLike(val) && matches((cond as any)[Val], (val as any)[Val], false)
+            );
+        }
 
-      if (isObjectLike(val) && Array.isArray(cond) === Array.isArray(val)) {
-         for (const key of Object.keys(cond)) {
-            if (
-               !(key in val) ||
-               !matches((cond as any)[key], (val as any)[key], evaluate)
-            ) {
-               return false;
+        if (isObjectLike(val) && Array.isArray(cond) === Array.isArray(val)) {
+            for (const key of Object.keys(cond)) {
+                if (!(key in val) || !matches((cond as any)[key], (val as any)[key], evaluate)) {
+                    return false;
+                }
             }
-         }
 
-         return true;
-      }
-   }
+            return true;
+        }
+    }
 
-   return false;
+    return false;
 }
 
 function matchDispatch<T, U>(
-   val: T,
-   pattern: ChainedBranches<T, U> | MappedBranches<T, U>,
-   defaultBranch: DefaultBranch<U>
+    val: T,
+    pattern: ChainedBranches<T, U> | MappedBranches<T, U>,
+    defaultBranch: DefaultBranch<U>,
 ): U {
-   if (Array.isArray(pattern)) {
-      return matchChained(val, pattern, defaultBranch);
-   } else if (isObjectLike(pattern)) {
-      return matchMapped(val, pattern, defaultBranch);
-   }
+    if (Array.isArray(pattern)) {
+        return matchChained(val, pattern, defaultBranch);
+    } else if (isObjectLike(pattern)) {
+        return matchMapped(val, pattern, defaultBranch);
+    }
 
-   throwInvalidPattern();
+    throwInvalidPattern();
 }
 
 function isObjectLike(value: unknown): value is Record<string | number, any> {
-   return value !== null && typeof value === "object";
+    return value !== null && typeof value === "object";
 }
 
 function throwInvalidPattern(): never {
-   throw new Error("Match failed (invalid pattern)");
+    throw new Error("Match failed (invalid pattern)");
 }
 
 function throwFnCalled(): never {
-   throw new Error("Match error (wrapped function called)");
+    throw new Error("Match error (wrapped function called)");
 }

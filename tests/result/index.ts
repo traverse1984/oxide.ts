@@ -8,12 +8,12 @@ import all from "./suite/all.test";
 import any from "./suite/any.test";
 
 export default function option() {
-   describe("Ok<T>", some);
-   describe("Err<E>", none);
-   describe("Methods", methods);
-   describe("Iterable", iter);
-   describe("Convert", convert);
-   describe("Result.safe", safe);
-   describe("Result.all", all);
-   describe("Result.any", any);
+    describe("Ok<T>", some);
+    describe("Err<E>", none);
+    describe("Methods", methods);
+    describe("Iterable", iter);
+    describe("Convert", convert);
+    describe("Result.safe", safe);
+    describe("Result.all", all);
+    describe("Result.any", any);
 }

@@ -11,29 +11,29 @@ $ npm install oxide.ts --save
 
 ## New features in 1.1.0
 
--  Added [intoTuple](#intotuple) to `Result`
--  Added `flatten` to `Option` and `Result`
+- Added [intoTuple](#intotuple) to `Result`
+- Added `flatten` to `Option` and `Result`
 
 ## Usage
 
 ### Core Features
 
--  [Importing](#importing)
--  [Option](#option)
--  [Result](#result)
--  [Converting](#converting)
--  [Nesting](#nesting)
--  [Iteration](#iteration)
--  [Safe](#safe)
--  [All](#all)
--  [Any](#any)
+- [Importing](#importing)
+- [Option](#option)
+- [Result](#result)
+- [Converting](#converting)
+- [Nesting](#nesting)
+- [Iteration](#iteration)
+- [Safe](#safe)
+- [All](#all)
+- [Any](#any)
 
 ### Advanced
 
--  [Match](#match)
--  [Combined Match](#combined-match)
--  [Match Chains](#chained-match)
--  [Compiling](#compiling)
+- [Match](#match)
+- [Combined Match](#combined-match)
+- [Match Chains](#chained-match)
+- [Compiling](#compiling)
 
 ## Importing
 
@@ -59,7 +59,7 @@ Some or None until pulling the value out:
 import { Option, Some, None } from "oxide.ts";
 
 function divide(x: number, by: number): Option<number> {
-   return by === 0 ? None : Some(x / by);
+    return by === 0 ? None : Some(x / by);
 }
 
 const val = divide(100, 20);
@@ -94,7 +94,7 @@ If we hold a value of type `Result<T, E>` we know it's either `Ok<T>` or
 import { Result, Ok, Err } from "oxide.ts";
 
 function divide(x: number, by: number): Result<number, string> {
-   return by === 0 ? Err("Division by zero") : Ok(x / by);
+    return by === 0 ? Err("Division by zero") : Ok(x / by);
 }
 
 const val = divide(100, 20);
@@ -122,9 +122,9 @@ const errobj: Result<string, Error> = val.mapErr((msg) => new Error(msg));
 These methods provide a way to jump in to (and out of) `Option` and `Result`
 types. Particularly these methods can streamline things where:
 
--  A function returns `T | null`, `T | false` or similar.
--  You are working with physical quantities or using an `indexOf` method.
--  A function accepts an optional argument, `T | null` or similar.
+- A function returns `T | null`, `T | false` or similar.
+- You are working with physical quantities or using an `indexOf` method.
+- A function accepts an optional argument, `T | null` or similar.
 
 **Note:** Converting to a Result often leaves you with a `Result<T, null>`.
 The null value here is not very useful - consider the equivalent Option method
@@ -163,9 +163,9 @@ const query = getUsername();
 const [err, res] = query.intoTuple();
 
 if (err) {
-   console.error(`Query Error: ${err}`);
+    console.error(`Query Error: ${err}`);
 } else {
-   console.log(`Welcome: ${res.toLowerCase()}`);
+    console.log(`Welcome: ${res.toLowerCase()}`);
 }
 ```
 
@@ -186,8 +186,8 @@ const person = Option(people.find((name) => name === "Bender"));
 
 In the case of `Result`, the `E` type includes:
 
--  `null` (if `val` could have been falsey or an invalid date)
--  `Error` types excluded from `T` (if there are any)
+- `null` (if `val` could have been falsey or an invalid date)
+- `Error` types excluded from `T` (if there are any)
 
 ```ts
 function randomName(): string | false;
@@ -241,21 +241,21 @@ _database error_:
 
 ```ts
 function search(query: string): Result<Option<SearchResult>, string> {
-   const [err, result] = database.search(query);
-   if (err) {
-      return Err(err);
-   } else {
-      return Ok(result.count > 0 ? Some(result) : None);
-   }
+    const [err, result] = database.search(query);
+    if (err) {
+        return Err(err);
+    } else {
+        return Ok(result.count > 0 ? Some(result) : None);
+    }
 }
 
 const result = search("testing");
 const output: string = match(result, {
-   Ok: {
-      Some: (result) => `Found ${result.count} entries.`,
-      None: () => "No results for that search.",
-   },
-   Err: (err) => `Error: ${err}.`,
+    Ok: {
+        Some: (result) => `Found ${result.count} entries.`,
+        None: () => "No results for that search.",
+    },
+    Err: (err) => `Error: ${err}.`,
 });
 ```
 
@@ -272,12 +272,12 @@ The compiler will complain if the inner type is not definitely iterable
 ```ts
 const numbers = Option([1.12, 2.23, 3.34]);
 for (const num of numbers) {
-   console.log("Number is:", num.toFixed(1));
+    console.log("Number is:", num.toFixed(1));
 }
 
 const numbers: Option<number[]> = None;
 for (const num of numbers) {
-   console.log("Unreachable:", num.toFixed());
+    console.log("Unreachable:", num.toFixed());
 }
 ```
 
@@ -286,7 +286,7 @@ It's also possible to iterate over nested monads in the same way:
 ```ts
 const numbers = Option(Result(Option([1, 2, 3])));
 for (const num of numbers) {
-   console.log("Number is:", num.toFixed(1));
+    console.log("Number is:", num.toFixed(1));
 }
 ```
 
@@ -306,10 +306,10 @@ value which is not an `Error` is converted.
 
 ```ts
 function mightThrow(throws: boolean) {
-   if (throws) {
-      throw new Error("Throw");
-   }
-   return "Hello World";
+    if (throws) {
+        throw new Error("Throw");
+    }
+    return "Hello World";
 }
 
 const x: Result<string, Error> = Result.safe(mightThrow, true);
@@ -334,10 +334,10 @@ any rejection value which is not an `Error` is converted.
 
 ```ts
 async function mightThrow(throws: boolean) {
-   if (throws) {
-      throw new Error("Throw");
-   }
-   return "Hello World";
+    if (throws) {
+        throw new Error("Throw");
+    }
+    return "Hello World";
 }
 
 const x = await Result.safe(mightThrow(true));
@@ -358,7 +358,7 @@ containing an array of all the unwrapped values.
 
 ```ts
 function num(val: number): Result<number, string> {
-   return val > 10 ? Ok(val) : Err(`Value ${val} is too low.`);
+    return val > 10 ? Ok(val) : Err(`Value ${val} is too low.`);
 }
 
 const xyz = Result.all(num(20), num(30), num(40));
@@ -381,7 +381,7 @@ found (if any) is returned, otherwise the outcome is `None`, or in the case of `
 
 ```ts
 function num(val: number): Result<number, string> {
-   return val > 10 ? Ok(val) : Err(`Value ${val} is too low.`);
+    return val > 10 ? Ok(val) : Err(`Value ${val} is too low.`);
 }
 
 const x = Result.any(num(5), num(20), num(2));
@@ -403,8 +403,8 @@ Mapped matching is possible on `Option` and `Result` types:
 ```ts
 const num = Option(10);
 const res = match(num, {
-   Some: (n) => n + 1,
-   None: () => 0,
+    Some: (n) => n + 1,
+    None: () => 0,
 });
 
 assert.equal(res, 11);
@@ -416,10 +416,10 @@ no suitable match or default is found, an exhausted error is thrown.
 
 ```ts
 function nested(val: Result<Option<number>, string>): string {
-   return match(val, {
-      Ok: { Some: (num) => `found ${num}` },
-      _: () => "nothing",
-   });
+    return match(val, {
+        Ok: { Some: (num) => `found ${num}` },
+        _: () => "nothing",
+    });
 }
 
 assert.equal(nested(Ok(Some(10))), "found 10");
@@ -437,14 +437,14 @@ combined. A match chain can be provided instead of a function for `Some`,
 
 ```ts
 function matchNum(val: Option<number>): string {
-   return match(val, {
-      Some: [
-         [5, "5"],
-         [(x) => x < 10, "< 10"],
-         [(x) => x > 20, "> 20"],
-      ],
-      _: () => "none or not matched",
-   });
+    return match(val, {
+        Some: [
+            [5, "5"],
+            [(x) => x < 10, "< 10"],
+            [(x) => x > 20, "> 20"],
+        ],
+        _: () => "none or not matched",
+    });
 }
 
 assert.equal(matchNum(Some(5)), "5");
@@ -468,12 +468,12 @@ More detail about chained matching patterns is available in the bundled JSDoc.
 
 ```ts
 function matchArr(arr: number[]): string {
-   return match(arr, [
-      [[1], "1"],
-      [[2, (x) => x > 10], "2, > 10"],
-      [[_, 6, 9, _], (a) => a.join(", ")],
-      () => "other",
-   ]);
+    return match(arr, [
+        [[1], "1"],
+        [[2, (x) => x > 10], "2, > 10"],
+        [[_, 6, 9, _], (a) => a.join(", ")],
+        () => "other",
+    ]);
 }
 
 assert.equal(matchArr([1, 2, 3]), "1");
@@ -485,19 +485,19 @@ assert.equal(matchArr([2, 4, 6]), "other");
 
 ```ts
 interface ExampleObj {
-   a: number;
-   b?: { c: number };
-   o?: number;
+    a: number;
+    b?: { c: number };
+    o?: number;
 }
 
 function matchObj(obj: ExampleObj): string {
-   return match(obj, [
-      [{ a: 5 }, "a = 5"],
-      [{ b: { c: 5 } }, "c = 5"],
-      [{ a: 10, o: _ }, "a = 10, o = _"],
-      [{ a: 15, b: { c: (n) => n > 10 } }, "a = 15; c > 10"],
-      () => "other",
-   ]);
+    return match(obj, [
+        [{ a: 5 }, "a = 5"],
+        [{ b: { c: 5 } }, "c = 5"],
+        [{ a: 10, o: _ }, "a = 10, o = _"],
+        [{ a: 15, b: { c: (n) => n > 10 } }, "a = 15; c > 10"],
+        () => "other",
+    ]);
 }
 
 assert.equal(matchObj({ a: 5 }), "a = 5");
@@ -517,8 +517,8 @@ compiling is available in the bundled JSDoc.
 
 ```ts
 const matchSome = match.compile({
-   Some: (n: number) => `some ${n}`,
-   None: () => "none",
+    Some: (n: number) => `some ${n}`,
+    None: () => "none",
 });
 
 assert.equal(matchSome(Some(1)), "some 1");

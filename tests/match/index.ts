@@ -11,15 +11,15 @@ import async_ from "./suite/async.test";
 import compile from "./suite/compile.test";
 
 export default function match() {
-   describe("Call Signature", call);
-   describe("Primitives", primitives);
-   describe("Objects", object);
-   describe("Arrays", array);
-   describe("Option<T>", option);
-   describe("Result<T, E>", result);
-   describe("Union (Option or Result)", union);
-   describe("Fn within Option/Result", fn);
-   describe("Nesting", nesting);
-   describe("Async", async_);
-   describe("Compile", compile);
+    describe("Call Signature", call);
+    describe("Primitives", primitives);
+    describe("Objects", object);
+    describe("Arrays", array);
+    describe("Option<T>", option);
+    describe("Result<T, E>", result);
+    describe("Union (Option or Result)", union);
+    describe("Fn within Option/Result", fn);
+    describe("Nesting", nesting);
+    describe("Async", async_);
+    describe("Compile", compile);
 }
