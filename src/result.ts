@@ -3,7 +3,6 @@
 import { T, Val, EmptyArray, IterType, FalseyValues, isTruthy } from "./common";
 import { Option, Some, None } from "./option";
 
-export type Result<T, E> = ResultType<T, E>;
 export interface Ok<T> extends ResultType<T, never> {
     [T]: true;
 }
@@ -12,6 +11,8 @@ export interface Err<E> extends ResultType<never, E> {
     [T]: false;
 }
 
+// eslint-disable-next-line @typescript-eslint/no-empty-object-type
+export interface Result<T, E> extends ResultType<T, E> {}
 
 type From<T> = Exclude<T, Error | FalseyValues>;
 
