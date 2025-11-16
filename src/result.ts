@@ -571,6 +571,7 @@ export function Result<T>(
 
 Result.is = is;
 Result.from = from;
+Result.transpose = transpose;
 Result.nonNull = nonNull;
 Result.qty = qty;
 Result.safe = safe;
@@ -643,6 +644,29 @@ function from<T>(
     (T extends Error ? T : never) | (Extract<FalseyValues, T> extends never ? never : null)
 > {
     return isTruthy(val) ? new ResultType(val as any, !(val instanceof Error)) : Err(null);
+}
+
+/**
+ * Transforms the `Result<T, E>` into an `Option<T>`, mapping `Ok(v)` to
+ * `Some(v)`, discarding any `Err` value and mapping to None.
+ *
+ * ```
+ * const x: Result<Option<number>, string> = Ok(Some(5));
+ * const y: Option<Result<number, string>> = Some(Ok(5));
+ * assert.equal(x, Result.transpose(y));
+ * ```
+ */
+function transpose<T, E>(result: Result<Option<T>, E>): Option<Result<T, E>> {
+    if (result.isOk()) {
+        const option: Option<T> = result[Val];
+        if (option.isSome()) {
+            return Some(Ok(option[Val]));
+        } else {
+            return None;
+        }
+    } else {
+        return Some(Err(result[Val] as E));
+    }
 }
 
 /**
