@@ -1,6 +1,6 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 
-import { T, Val, EmptyArray, IterType, FalseyValues, isTruthy } from "./common";
+import { T, Val, IterType, FalseyValues, isTruthy, EmptyArray } from "./common";
 import { Option, Some, None } from "./option";
 
 export interface Ok<T> extends ResultType<T, never> {
@@ -34,12 +34,14 @@ export class ResultType<T, E> {
     }
 
     [Symbol.iterator](this: Result<T, E>): IterType<T> {
-        return this[T] ? (this[Val] as any)[Symbol.iterator]() : EmptyArray[Symbol.iterator]();
+        return this[T]
+            ? (this[Val] as any)[Symbol.iterator]()
+            : (EmptyArray as any)[Symbol.iterator]();
     }
 
     /**
      * Returns the contained `T`, or `err` if the result is `Err`. The `err`
-     * value must be falsey and defaults to `undefined`.
+     * value must be falsy and defaults to `undefined`.
      *
      * ```
      * const x = Ok(1);
@@ -85,14 +87,14 @@ export class ResultType<T, E> {
      *
      * ```
      * const x: Result<number, string> = Ok(1);
-     * assert.deepEqual(x.intoTuple(), [null, 1]);
+     * assert.deepEqual(x.intoTuple(), [1, null]);
      *
      * const x: Result<number, string> = Err("error")
-     * assert.deepEqual(x.intoTuple(), ["error", null]);
+     * assert.deepEqual(x.intoTuple(), [null, "error"]);
      * ```
      */
-    intoTuple(this: Result<T, E>): [null, T] | [E, null] {
-        return this[T] ? [null, this[Val] as T] : [this[Val] as E, null];
+    intoTuple(this: Result<T, E>): [T, null] | [null, E] {
+        return this[T] ? [this[Val] as T, null] : [null, this[Val] as E];
     }
 
     /**
@@ -346,9 +348,9 @@ export class ResultType<T, E> {
     }
 
     /**
-     * Returns the Option if it is `Ok`, otherwise returns `resb`.
+     * Returns the Option if it is `Ok`, otherwise returns `other`.
      *
-     * `resb` is eagerly evaluated. If you are passing the result of a function
+     * `other` is eagerly evaluated. If you are passing the result of a function
      * call, consider `orElse`, which is lazily evaluated.
      *
      * ```
@@ -361,8 +363,8 @@ export class ResultType<T, E> {
      * assert.equal(xor.unwrap(), 1);
      * ```
      */
-    or(this: Result<T, E>, resb: Result<T, E>): Result<T, E> {
-        return this[T] ? (this as any) : resb;
+    or(this: Result<T, E>, other: Result<T, E>): Result<T, E> {
+        return this[T] ? (this as any) : other;
     }
 
     /**
@@ -388,7 +390,7 @@ export class ResultType<T, E> {
     }
 
     /**
-     * Returns itself if the Result is `Err`, otherwise returns `resb`.
+     * Returns itself if the Result is `Err`, otherwise returns `other`.
      *
      * ```
      * const x = Ok(10);
@@ -404,8 +406,8 @@ export class ResultType<T, E> {
      * assert.equal(xand.unwrapErr(), 1);
      * ```
      */
-    and<U>(this: Result<T, E>, resb: Result<U, E>): Result<U, E> {
-        return this[T] ? resb : (this as any);
+    and<U>(this: Result<T, E>, other: Result<U, E>): Result<U, E> {
+        return this[T] ? other : (this as any);
     }
 
     /**
@@ -593,7 +595,7 @@ Result.any = any;
  * ```
  */
 export function Ok<T>(val: T): Ok<T> {
-    return new ResultType<T, never>(val, true);
+    return new ResultType<T, never>(val, true) as Ok<T>;
 }
 
 /**
@@ -611,7 +613,7 @@ export function Ok<T>(val: T): Ok<T> {
  * ```
  */
 export function Err<E>(val: E): Err<E> {
-    return new ResultType<never, E>(val, false);
+    return new ResultType<never, E>(val, false) as Err<E>;
 }
 
 /**
@@ -643,7 +645,9 @@ function from<T>(
     From<T>,
     (T extends Error ? T : never) | (Extract<FalseyValues, T> extends never ? never : null)
 > {
-    return isTruthy(val) ? new ResultType(val as any, !(val instanceof Error)) : Err(null);
+    return isTruthy(val)
+        ? (new ResultType(val as any, !(val instanceof Error)) as any)
+        : Err(null as any);
 }
 
 /**
@@ -851,7 +855,7 @@ function any<R extends Result<any, any>[]>(
     const err = [];
     for (const result of results) {
         if (result.isOk()) {
-            return result;
+            return result as any;
         } else {
             err.push(result.unwrapUnchecked());
         }
