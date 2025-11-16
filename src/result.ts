@@ -59,6 +59,27 @@ export class ResultType<T, E> {
     }
 
     /**
+     * Returns the contained `T`, or `err` if the result is `Err`. The `err`
+     * value must be falsy and defaults to `undefined`.
+     *
+     * ```
+     * const x = Ok(1);
+     * assert.equal(x.intoErr(), 1);
+     *
+     * const x = Err(1);
+     * assert.equal(x.intoErr(), undefined);
+     *
+     * const x = Err(1);
+     * assert.equal(x.intoErr(null), null);
+     * ```
+     */
+    intoErr(this: Result<T, E>): E | undefined;
+    intoErr<U extends FalseyValues>(this: Result<T, E>, err: U): E | U;
+    intoErr(this: Result<T, E>, some?: FalseyValues): E | FalseyValues {
+        return this[T] ? some : (this[Val] as E);
+    }
+
+    /**
      * Returns a tuple of `[null, T]` if the result is `Ok`, or `[E, null]`
      * otherwise.
      *
