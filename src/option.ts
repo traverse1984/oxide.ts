@@ -1,6 +1,6 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 
-import { T, Val, EmptyArray, IterType, FalseyValues, isTruthy } from "./common";
+import { T, Val, IterType, FalseyValues, isTruthy, EmptyArray } from "./common";
 import { Result, Ok, Err } from "./result";
 
 export interface Some<T> extends OptionType<T> {
@@ -30,7 +30,9 @@ class OptionType<T> {
     }
 
     [Symbol.iterator](this: Option<T>): IterType<T> {
-        return this[T] ? (this[Val] as any)[Symbol.iterator]() : EmptyArray[Symbol.iterator]();
+        return this[T]
+            ? (this[Val] as any)[Symbol.iterator]()
+            : (EmptyArray as any)[Symbol.iterator]();
     }
 
     /**
@@ -254,9 +256,9 @@ class OptionType<T> {
     }
 
     /**
-     * Returns the Option if it is `Some`, otherwise returns `optb`.
+     * Returns the Option if it is `Some`, otherwise returns `other`.
      *
-     * `optb` is eagerly evaluated. If you are passing the result of a function
+     * `other` is eagerly evaluated. If you are passing the result of a function
      * call, consider `orElse`, which is lazily evaluated.
      *
      * ```
@@ -269,8 +271,8 @@ class OptionType<T> {
      * assert.equal(xor.unwrap(), 1);
      * ```
      */
-    or(this: Option<T>, optb: Option<T>): Option<T> {
-        return this[T] ? this : optb;
+    or(this: Option<T>, other: Option<T>): Option<T> {
+        return this[T] ? this : other;
     }
 
     /**
@@ -291,7 +293,7 @@ class OptionType<T> {
     }
 
     /**
-     * Returns `None` if the Option is `None`, otherwise returns `optb`.
+     * Returns `None` if the Option is `None`, otherwise returns `other`.
      *
      * ```
      * const x = Some(10);
@@ -307,8 +309,8 @@ class OptionType<T> {
      * assert.equal(xand.isNone(), true);
      * ```
      */
-    and<U>(this: Option<T>, optb: Option<U>): Option<U> {
-        return this[T] ? optb : None;
+    and<U>(this: Option<T>, other: Option<U>): Option<U> {
+        return this[T] ? other : None;
     }
 
     /**
@@ -418,7 +420,7 @@ class OptionType<T> {
      * ```
      */
     okOr<E>(this: Option<T>, err: E): Result<T, E> {
-        return this[T] ? Ok(this[Val]) : Err(err);
+        return this[T] ? (Ok(this[Val]) as any) : (Err(err) as any);
     }
 
     /**
@@ -438,7 +440,7 @@ class OptionType<T> {
      * ```
      */
     okOrElse<E>(this: Option<T>, f: () => E): Result<T, E> {
-        return this[T] ? Ok(this[Val]) : Err(f());
+        return this[T] ? (Ok(this[Val]) as any) : (Err(f()) as any);
     }
 
     async okOrElseAsync<E>(this: Option<T>, f: () => Promise<E>): Promise<Result<T, E>> {
