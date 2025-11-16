@@ -450,6 +450,7 @@ export function Option<T>(val: T): Option<From<T>> {
 
 Option.is = is;
 Option.from = from;
+Option.transpose = transpose;
 Option.nonNull = nonNull;
 Option.qty = qty;
 Option.safe = safe;
@@ -512,6 +513,30 @@ function is(val: unknown): val is Option<unknown> {
  */
 function from<T>(val: T): Option<From<T>> {
     return isTruthy(val) && !(val instanceof Error) ? (Some(val) as any) : None;
+}
+
+/**
+ * Transposes an `Option` of a `Result` into a `Result` of an `Option`.
+ *
+ * `None` will be mapped to `Ok(None)`. `Some(Ok(_))` and `Some(Err(_))` will be mapped to `Ok(Some(_))` and `Err(_)`.
+ *
+ * ```
+ * const x: Result<Option<number>, string> = Ok(Some(5));
+ * const y: Option<Result<number, string>> = Some(Ok(5));
+ * assert.equal(x, Option.transpose(y));
+ * ```
+ */
+function transpose<T, E>(option: Option<Result<T, E>>): Result<Option<T>, E> {
+    if (option.isSome()) {
+        const result: Result<T, E> = option[Val];
+        if (result.isOk()) {
+            return Ok(Some(result[Val]));
+        } else {
+            return Err(result[Val] as E);
+        }
+    } else {
+        return Ok(None);
+    }
 }
 
 /**
