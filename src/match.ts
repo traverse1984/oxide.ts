@@ -1,3 +1,5 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
+
 import { T, Val, FnVal } from "./common";
 import { Option, Some, None } from "./option";
 import { Result, Ok, Err } from "./result";
