@@ -3,10 +3,13 @@
 import { T, Val, EmptyArray, IterType, FalseyValues, isTruthy } from "./common";
 import { Result, Ok, Err } from "./result";
 
-export type None = OptionType<never> & { [T]: false };
 export type Option<T> = OptionType<T>;
 export interface Some<T> extends OptionType<T> {
     [T]: true;
+}
+
+export interface None extends OptionType<never> {
+    [T]: false;
 }
 
 
