@@ -16,7 +16,7 @@
       "test": "vitest",
       "format": "eslint --fix .; prettier --write .",
       "lint": "eslint . && prettier --check .",
-      "prepack": "npm run test && rm -r dist && tsc"
+      "prepack": "npm run test && rm -rf dist && tsc"
    },
    "keywords": [
       "rust",
