@@ -291,7 +291,7 @@ export class ResultType<T, E> {
      * ```
      */
     unwrapErr(this: Result<T, E>): E {
-        return this.expectErr("Failed to unwrapErr Result (found Ok)");
+        return this.expectErr(`Failed to unwrapErr Result (found Ok(${this[Val]}))`);
     }
 
     /**
