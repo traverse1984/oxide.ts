@@ -2,11 +2,10 @@
     "include": ["src"],
     "exclude": [],
     "compilerOptions": {
-        "target": "es2021",
-        "module": "commonjs",
+        "target": "esnext",
+        "module": "esnext",
         "outDir": "dist",
         "strict": true,
-        "types": ["mocha"],
         "strictNullChecks": true,
         "declaration": true,
         "forceConsistentCasingInFileNames": true
