@@ -137,6 +137,10 @@ class OptionType<T> {
         return this[T] && f(this[Val]) ? this : None;
     }
 
+    async filterAsync(this: Option<T>, f: (val: T) => Promise<boolean>): Promise<Option<T>> {
+        return this[T] && (await f(this[Val])) ? this : None;
+    }
+
     /**
      * Flatten a nested `Option<Option<T>>` to an `Option<T>`.
      *
@@ -329,6 +333,10 @@ class OptionType<T> {
         return this[T] ? f(this[Val]) : None;
     }
 
+    async andThenAsync<U>(this: Option<T>, f: (val: T) => Promise<Option<U>>): Promise<Option<U>> {
+        return this[T] ? await f(this[Val]) : None;
+    }
+
     /**
      * Maps an `Option<T>` to `Option<U>` by applying a function to the `Some`
      * value.
@@ -341,6 +349,10 @@ class OptionType<T> {
      */
     map<U>(this: Option<T>, f: (val: T) => U): Option<U> {
         return this[T] ? new OptionType(f(this[Val]), true) : None;
+    }
+
+    async mapAsync<U>(this: Option<T>, f: (val: T) => Promise<U>): Promise<Option<U>> {
+        return this[T] ? new OptionType(await f(this[Val]), true) : None;
     }
 
     /**
@@ -364,6 +376,10 @@ class OptionType<T> {
         return this[T] ? f(this[Val]) : def;
     }
 
+    async mapOrAsync<U>(this: Option<T>, def: U, f: (val: T) => Promise<U>): Promise<U> {
+        return this[T] ? await f(this[Val]) : def;
+    }
+
     /**
      * Computes a default return value if `None`, otherwise calls `f` with the
      * `Some` value and returns the result.
@@ -379,6 +395,10 @@ class OptionType<T> {
      */
     mapOrElse<U>(this: Option<T>, def: () => U, f: (val: T) => U): U {
         return this[T] ? f(this[Val]) : def();
+    }
+
+    async mapOrElseAsync<U>(this: Option<T>, def: () => U, f: (val: T) => Promise<U>): Promise<U> {
+        return this[T] ? await f(this[Val]) : def();
     }
 
     /**
@@ -419,6 +439,10 @@ class OptionType<T> {
      */
     okOrElse<E>(this: Option<T>, f: () => E): Result<T, E> {
         return this[T] ? Ok(this[Val]) : Err(f());
+    }
+
+    async okOrElseAsync<E>(this: Option<T>, f: () => Promise<E>): Promise<Result<T, E>> {
+        return this[T] ? (Ok(this[Val]) as any) : (Err(await f()) as any);
     }
 }
 
