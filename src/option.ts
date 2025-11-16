@@ -55,6 +55,21 @@ class OptionType<T> {
     }
 
     /**
+     * Calls a function with a reference to the contained value if `Ok`.
+     *
+     * Returns the original result.
+     *
+     * ```
+     * const x = Some(10);
+     * x.inspectSome((some) => console.log(`some: ${some}`));
+     * ```
+     */
+    inspectSome(this: Option<T>, f: (some: T) => void): Option<T> {
+        if (this[T]) f(this[Val] as T);
+        return this;
+    }
+
+    /**
      * Compares the Option to `cmp`, returns true if both are `Some` or both
      * are `None` and acts as a type guard.
      *
